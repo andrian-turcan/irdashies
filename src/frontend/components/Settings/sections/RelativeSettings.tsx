@@ -495,6 +495,7 @@ export const RelativeSettings = ({
                     <SettingsSection title="Background">
                       <SettingProp path="background.opacity" />
                       <SettingProp path="foreground.opacity" />
+                      <SettingProp path="gridLines" />
                     </SettingsSection>
 
                     <SettingDivider />

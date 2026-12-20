@@ -300,6 +300,11 @@ export default defineWidgetManifest({
       type: 'boolean',
       label: 'Remove Numbers From Names',
     },
+    gridLines: {
+      type: 'boolean',
+      label: 'Grid Lines',
+      description: 'Draw lines between every cell, table style.',
+    },
     'driverName.showStatusBadges': {
       type: 'boolean',
       label: 'Status Badges',

@@ -165,6 +165,8 @@ export interface StandingsConfig {
    * one driver has a value for them, then shown.
    */
   popOutColumns?: string[];
+  /** Fork: lines between every cell, table style. */
+  gridLines?: boolean;
   iratingChange: { enabled: boolean; estimateInPractice?: boolean };
   positionChange: { enabled: boolean };
   /**
@@ -250,6 +252,8 @@ export interface RelativeConfig {
   buffer: number;
   /** Fork: column ids hidden until some driver has data for them. */
   popOutColumns?: string[];
+  /** Fork: lines between every cell, table style. */
+  gridLines?: boolean;
   background: { opacity: number };
   foreground?: { opacity: number };
   countryFlags: { enabled: boolean };
