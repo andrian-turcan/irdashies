@@ -44,6 +44,8 @@ export type TemperatureUnit = 'Metric' | 'Imperial';
 export interface DriverNameConfig {
   enabled: boolean;
   showStatusBadges: boolean;
+  /** Fork: badges add width beside the name (default) or fit inside it. */
+  reactiveStatusBadges?: boolean;
   removeNumbersFromName: boolean;
   nameFormat?: NameFormat;
 }

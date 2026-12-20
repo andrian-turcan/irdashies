@@ -129,6 +129,12 @@ export const Relative = () => {
   );
   const showLapDeltas = columnSettings?.lapTimeDeltas?.enabled ?? false;
   const shownLapDeltas = columnSettings?.lapTimeDeltas?.numLaps ?? numLapDeltas;
+  // Fork: reactive badges add width beside the name; otherwise the name and
+  // its badges share one fixed-width cell, as in irdashies.
+  const nameFit =
+    (columnSettings?.driverName?.reactiveStatusBadges ?? true)
+      ? '[&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[8.5rem]'
+      : '[&_td[data-column=driverName]>div]:max-w-[8.5rem]';
   // With reactive columns the box hugs its content and is anchored right,
   // so a column that appears widens the relative to the left.
   const growLeft =
@@ -446,7 +452,7 @@ export const Relative = () => {
           />
         )}
         <table
-          className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_td[data-column=driverName]]:w-auto [&_td[data-column=pitStatus]]:w-auto [&_[data-driver-name]]:mask-none [&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[8.5rem]' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing} ${columnSettings?.gridLines ? '[&_td]:border-b [&_td]:border-white/10' : ''}`}
+          className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_td[data-column=driverName]]:w-auto [&_td[data-column=pitStatus]]:w-auto [&_[data-driver-name]]:mask-none ' + nameFit : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing} ${columnSettings?.gridLines ? '[&_td]:border-b [&_td]:border-white/10' : ''}`}
         >
           <tbody>{rows}</tbody>
         </table>
@@ -479,7 +485,7 @@ export const Relative = () => {
         />
       )}
       <table
-        className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_td[data-column=driverName]]:w-auto [&_td[data-column=pitStatus]]:w-auto [&_[data-driver-name]]:mask-none [&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[8.5rem]' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing} ${columnSettings?.gridLines ? '[&_td]:border-b [&_td]:border-white/10' : ''}`}
+        className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_td[data-column=driverName]]:w-auto [&_td[data-column=pitStatus]]:w-auto [&_[data-driver-name]]:mask-none ' + nameFit : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing} ${columnSettings?.gridLines ? '[&_td]:border-b [&_td]:border-white/10' : ''}`}
       >
         <tbody>{rows}</tbody>
       </table>

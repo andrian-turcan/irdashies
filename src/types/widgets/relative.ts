@@ -309,6 +309,12 @@ export default defineWidgetManifest({
       type: 'boolean',
       label: 'Status Badges',
     },
+    'driverName.reactiveStatusBadges': {
+      type: 'boolean',
+      label: 'Reactive Status Badges',
+      description:
+        'On: a badge adds width beside the name. Off: badges fit inside the name column and the box keeps its size.',
+    },
     'carManufacturer.hideIfSingleMake': {
       type: 'boolean',
       label: 'Hide If Single Make',

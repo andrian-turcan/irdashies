@@ -319,6 +319,12 @@ export const Standings = () => {
     ? 'border-spacing-y-0'
     : 'border-spacing-y-0.5';
 
+  // Fork: reactive badges add width beside the name; otherwise the name and
+  // its badges share one fixed-width cell, as in irdashies.
+  const nameFit =
+    (columnSettings?.driverName?.reactiveStatusBadges ?? true)
+      ? '[&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[10.5rem]'
+      : '[&_td[data-column=driverName]>div]:max-w-[10.5rem]';
   // Fork: with reactive columns the box hugs its content, so a column that
   // pops out widens the widget to the right instead of squeezing the name.
   const growRight =
@@ -349,7 +355,7 @@ export const Standings = () => {
             />
           )}
         <table
-          className={`${growRight ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_td[data-column=driverName]]:w-auto [&_td[data-column=pitStatus]]:w-auto [&_[data-driver-name]]:mask-none [&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[10.5rem]' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing} ${columnSettings?.gridLines ? '[&_td]:border-b [&_td]:border-white/10' : ''}`}
+          className={`${growRight ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_td[data-column=driverName]]:w-auto [&_td[data-column=pitStatus]]:w-auto [&_[data-driver-name]]:mask-none ' + nameFit : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing} ${columnSettings?.gridLines ? '[&_td]:border-b [&_td]:border-white/10' : ''}`}
         >
           <tbody>
             {standings.map(([classId, classStandings], index) => {

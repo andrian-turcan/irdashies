@@ -299,6 +299,12 @@ const DisplaySettingsList = ({
                     path="driverName.showStatusBadges"
                     variant="compact"
                   />
+                  {settings.config.driverName.showStatusBadges !== false && (
+                    <SettingProp
+                      path="driverName.reactiveStatusBadges"
+                      variant="compact"
+                    />
+                  )}
                 </>
               )}
             {setting.hasSubSetting &&
