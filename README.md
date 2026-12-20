@@ -1,5 +1,8 @@
 # irDashies - Real-time Racing Overlays
 
+> **This is a personal fork.** See [FORK.md](FORK.md) for what it changes
+> from the original [irDashies](https://github.com/tariknz/irdashies).
+
 <div align="center" style="padding-bottom: 20px;">
   <img src="./docs/assets/icons/logo.svg" alt="Logo" width="200" height="200">
 
