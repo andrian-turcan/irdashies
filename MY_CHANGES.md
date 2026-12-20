@@ -27,6 +27,7 @@ Status: [ ] to do · [~] in progress · [x] done
 ### General settings (Overlay appearance)
 
 - [ ] **Corner roundness:** add a **Corner Radius** setting under Settings → General → Overlay appearance (next to Font, Font Weight, Font Size, Compact Mode, Color Theme, Highlight Color). It adjusts how rounded the corners of every overlay are (backgrounds, rows, badges), from square to very rounded, because the current look is too square. It applies globally to all widgets.
+- [ ] **Per-widget corner radius:** each widget can override the general radius and set each corner separately (top-left, top-right, bottom-right, bottom-left). Widgets with no override use the general setting.
 
 ### Fuel Calculator
 

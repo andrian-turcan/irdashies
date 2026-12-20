@@ -446,7 +446,7 @@ export const Relative = () => {
           />
         )}
         <table
-          className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:w-36 [&_td[data-column=driverName]]:min-w-36' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
+          className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-[8.5rem]' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
         >
           <tbody>{rows}</tbody>
         </table>
@@ -479,7 +479,7 @@ export const Relative = () => {
         />
       )}
       <table
-        className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:w-36 [&_td[data-column=driverName]]:min-w-36' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
+        className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-[8.5rem]' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
       >
         <tbody>{rows}</tbody>
       </table>
