@@ -113,6 +113,7 @@ export const GeneralSettings = ({ previewMode }: GeneralSettingsProps = {}) => {
     editMode: {
       pixelDistances: savedSettings?.editMode?.pixelDistances ?? false,
       snapToGrid: savedSettings?.editMode?.snapToGrid ?? false,
+      resizeScalesContent: savedSettings?.editMode?.resizeScalesContent ?? true,
     },
   };
 
@@ -534,6 +535,34 @@ export const GeneralSettings = ({ previewMode }: GeneralSettingsProps = {}) => {
                 handleSnapEditModeWidgetsToGridChange(checked)
               }
               ariaLabelledBy="snap-edit-mode-widgets-to-grid-label"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h4
+                id="resize-scales-content-label"
+                className="text-md font-medium text-slate-300"
+              >
+                Resizing Scales Widgets
+              </h4>
+              <p className="text-sm text-slate-500 pr-8">
+                Resizing a widget in Edit Layout also scales its content, so
+                text and rows grow and shrink with the box. Turn off to only
+                change the area a widget occupies.
+              </p>
+            </div>
+            <ToggleSwitch
+              enabled={settings.editMode?.resizeScalesContent ?? true}
+              onToggle={(checked) =>
+                updateDashboard((current) => ({
+                  editMode: {
+                    ...current.editMode,
+                    resizeScalesContent: checked,
+                  },
+                }))
+              }
+              ariaLabelledBy="resize-scales-content-label"
             />
           </div>
         </BaseSettingsSection>

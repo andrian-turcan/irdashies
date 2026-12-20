@@ -41,6 +41,11 @@ import { getTailwindStyle } from '@irdashies/utils/colors';
 import { useIsSingleMake } from './hooks/useIsSingleMake';
 import { useTrackLimitsMax } from './hooks/useTrackLimitsMax';
 import { computeStintLap } from './components/DriverInfoRow/cells/lapCountUtils';
+import {
+  applyReactiveColumns,
+  DEFAULT_STANDINGS_REACTIVE,
+  reactiveColumnsKey,
+} from './reactiveColumns';
 
 export const COLUMN_LABELS: Record<string, string> = {
   position: '',
@@ -136,6 +141,19 @@ export const getOrderedColumns = (
   });
 };
 
+type StandingsConfig = NonNullable<ReturnType<typeof useStandingsSettings>>;
+type StandingsList = ReturnType<typeof useDriverStandings>;
+
+const applyLiveColumns = (
+  config: StandingsConfig | undefined,
+  standings: StandingsList
+) =>
+  applyReactiveColumns(
+    config,
+    standings.flatMap(([, classStandings]) => classStandings),
+    DEFAULT_STANDINGS_REACTIVE
+  );
+
 const isEmptyList = (value: readonly unknown[]) => value.length === 0;
 const EMPTY_OBSERVED_LAPS: readonly (number | undefined)[] = [];
 const isEmptyRecord = (value: object | undefined) =>
@@ -170,6 +188,16 @@ export const Standings = () => {
       showAll: settings?.driverStandings?.showAll,
     }),
     isEmptyList
+  );
+  // Fork: columns appear only once some driver has data for them.
+  const liveSettings = applyLiveColumns(settings, standings);
+  const liveKey = reactiveColumnsKey(liveSettings);
+  // Only rebuild when the set of visible columns changes, so the memoised
+  // rows are not re-rendered on every telemetry tick.
+  const columnSettings = useMemo(
+    () => applyLiveColumns(settings, standings),
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
+    [settings, liveKey]
   );
   // See the same gate in Relative.tsx: LMU has no flair id, and its country
   // comes through lmuRating.
@@ -264,9 +292,9 @@ export const Standings = () => {
 
   const orderedColumns = useMemo(
     () =>
-      settings && settings.stylingOptions?.columnHeaders?.enabled
+      columnSettings && columnSettings.stylingOptions?.columnHeaders?.enabled
         ? getOrderedColumns(
-            settings,
+            columnSettings,
             hasAnyTag,
             !!hasAnyCountryFlag,
             !!isTeamRacing,
@@ -275,7 +303,7 @@ export const Standings = () => {
           )
         : undefined,
     [
-      settings,
+      columnSettings,
       hasAnyTag,
       hasAnyCountryFlag,
       isTeamRacing,
@@ -291,32 +319,37 @@ export const Standings = () => {
     ? 'border-spacing-y-0'
     : 'border-spacing-y-0.5';
 
+  // Fork: with reactive columns the box hugs its content, so a column that
+  // pops out widens the widget to the right instead of squeezing the name.
+  const growRight =
+    (columnSettings?.popOutColumns ?? DEFAULT_STANDINGS_REACTIVE).length > 0;
+
   if (!isSessionVisible) return <></>;
 
-  if (settings?.showOnlyWhenOnTrack && !isDriving) {
+  if (columnSettings?.showOnlyWhenOnTrack && !isDriving) {
     return <></>;
   }
 
   return (
     <div className="w-full h-full overflow-hidden">
       <div
-        className={`bg-slate-800/(--bg-opacity) rounded-sm text-white ${!isCompact ? 'p-2' : ''}`}
+        className={`bg-slate-800/(--bg-opacity) rounded-sm text-white ${!isCompact ? 'p-2' : ''} ${growRight ? 'w-fit' : ''}`}
         style={{
-          ['--bg-opacity' as string]: `${settings?.background?.opacity ?? 0}%`,
+          ['--bg-opacity' as string]: `${columnSettings?.background?.opacity ?? 0}%`,
         }}
       >
-        {!holding && <TitleBar titleBarSettings={settings?.titleBar} />}
+        {!holding && <TitleBar titleBarSettings={columnSettings?.titleBar} />}
         {!holding &&
-          settings?.headerBar &&
-          (settings.headerBar.enabled ?? true) && (
+          columnSettings?.headerBar &&
+          (columnSettings.headerBar.enabled ?? true) && (
             <SessionBar
-              settings={settings.headerBar}
-              opacity={settings?.foreground?.opacity}
+              settings={columnSettings.headerBar}
+              opacity={columnSettings?.foreground?.opacity}
               position="header"
             />
           )}
         <table
-          className={`w-full table-auto text-sm border-separate ${tableBorderSpacing}`}
+          className={`${growRight ? 'w-max [&_td[data-column=driverName]]:w-44 [&_td[data-column=driverName]]:min-w-44' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
         >
           <tbody>
             {standings.map(([classId, classStandings], index) => {
@@ -349,7 +382,7 @@ export const Standings = () => {
                     highlightColor={highlightColor}
                     isMultiClass={isMultiClass}
                     colSpan={100}
-                    classHeaderStyle={settings?.classHeaderStyle}
+                    classHeaderStyle={columnSettings?.classHeaderStyle}
                     compactMode={generalSettings?.compactMode}
                     manufacturerCounts={manufacturerStats?.counts}
                     playerManufacturerEntry={manufacturerStats?.playerEntry}
@@ -398,26 +431,33 @@ export const Standings = () => {
                           hasAnyCountryFlag={hasAnyCountryFlag}
                           classColor={result.carClass.color}
                           carNumber={
-                            (settings?.carNumber?.enabled ?? true)
+                            (columnSettings?.carNumber?.enabled ?? true)
                               ? result.driver?.carNum || ''
                               : undefined
                           }
                           name={result.driver?.name || ''}
                           teamName={
                             isTeamRacing &&
-                            (settings?.teamName?.enabled ||
-                              settings?.driverName?.subtext === 'teamName')
+                            (columnSettings?.teamName?.enabled ||
+                              columnSettings?.driverName?.subtext ===
+                                'teamName')
                               ? result.driver?.teamName || ''
                               : undefined
                           }
                           isPlayer={result.isPlayer}
                           hasFastestTime={result.hasFastestTime}
                           delta={
-                            settings?.delta?.enabled ? result.delta : undefined
+                            columnSettings?.delta?.enabled
+                              ? result.delta
+                              : undefined
                           }
-                          gap={settings?.gap?.enabled ? result.gap : undefined}
+                          gap={
+                            columnSettings?.gap?.enabled
+                              ? result.gap
+                              : undefined
+                          }
                           interval={
-                            settings?.interval?.enabled
+                            columnSettings?.interval?.enabled
                               ? result.interval
                               : undefined
                           }
@@ -426,17 +466,17 @@ export const Standings = () => {
                           iratingChangeValue={result.iratingChange}
                           positionChange={result.positionChange}
                           lastTime={
-                            settings?.lastTime?.enabled
+                            columnSettings?.lastTime?.enabled
                               ? result.lastTime
                               : undefined
                           }
                           fastestTime={
-                            settings?.fastestTime?.enabled
+                            columnSettings?.fastestTime?.enabled
                               ? result.fastestTime
                               : undefined
                           }
                           lastTimeState={
-                            settings?.lastTime?.enabled
+                            columnSettings?.lastTime?.enabled
                               ? result.lastTimeState
                               : undefined
                           }
@@ -445,18 +485,18 @@ export const Standings = () => {
                           radioActive={result.radioActive}
                           isMultiClass={isMultiClass}
                           flairId={
-                            (settings?.countryFlags?.enabled ?? true)
+                            (columnSettings?.countryFlags?.enabled ?? true)
                               ? result.driver?.flairId
                               : undefined
                           }
                           lmuRating={result.driver?.lmuRating}
                           tireCompound={
-                            (settings?.compound?.enabled ?? true)
+                            (columnSettings?.compound?.enabled ?? true)
                               ? result.tireCompound
                               : undefined
                           }
                           wheelCompounds={
-                            (settings?.compound?.enabled ?? true)
+                            (columnSettings?.compound?.enabled ?? true)
                               ? result.wheelCompounds
                               : undefined
                           }
@@ -474,26 +514,26 @@ export const Standings = () => {
                           license={result.driver?.license}
                           rating={result.driver?.rating}
                           lapTimeDeltas={
-                            settings?.lapTimeDeltas?.enabled
+                            columnSettings?.lapTimeDeltas?.enabled
                               ? result.lapTimeDeltas
                               : undefined
                           }
                           numLapDeltasToShow={
-                            settings?.lapTimeDeltas?.enabled
-                              ? settings.lapTimeDeltas.numLaps
+                            columnSettings?.lapTimeDeltas?.enabled
+                              ? columnSettings.lapTimeDeltas.numLaps
                               : undefined
                           }
                           avgLapTime={
-                            settings?.avgLapTime?.enabled
+                            columnSettings?.avgLapTime?.enabled
                               ? avgLapTimes[result.carIdx]
                               : undefined
                           }
-                          displayOrder={settings?.displayOrder}
+                          displayOrder={columnSettings?.displayOrder}
                           hiddenColumns={hiddenColumns}
                           hasDriverRatings={hasDriverRatings}
                           isAI={result.driver?.isAI}
                           currentSessionType={result.currentSessionType}
-                          config={settings}
+                          config={columnSettings}
                           highlightColor={highlightColor}
                           dnf={result.dnf}
                           pitRequested={result.pitRequested}
@@ -506,8 +546,8 @@ export const Standings = () => {
                           pitExitAfterSF={pitExitAfterSF}
                           hideCarManufacturer={hideCarManufacturer}
                           hideLeaderGapIntervalLabels={
-                            settings?.stylingOptions?.columnHeaders?.enabled ??
-                            false
+                            columnSettings?.stylingOptions?.columnHeaders
+                              ?.enabled ?? false
                           }
                           compactMode={generalSettings?.compactMode}
                           p2pDisplayState={p2pDisplayStates[result.carIdx]}
@@ -529,11 +569,11 @@ export const Standings = () => {
           </tbody>
         </table>
         {!holding &&
-          settings?.footerBar &&
-          (settings.footerBar.enabled ?? true) && (
+          columnSettings?.footerBar &&
+          (columnSettings.footerBar.enabled ?? true) && (
             <SessionBar
-              settings={settings.footerBar}
-              opacity={settings?.foreground?.opacity}
+              settings={columnSettings.footerBar}
+              opacity={columnSettings?.foreground?.opacity}
               position="footer"
             />
           )}

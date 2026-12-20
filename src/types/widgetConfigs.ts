@@ -160,6 +160,11 @@ export type RelativeBadgeFormat =
 
 export interface StandingsConfig {
   customClassOrdering: boolean;
+  /**
+   * Fork: column ids that "pop out" RaceLab style -- hidden until at least
+   * one driver has a value for them, then shown.
+   */
+  popOutColumns?: string[];
   iratingChange: { enabled: boolean; estimateInPractice?: boolean };
   positionChange: { enabled: boolean };
   /**
@@ -243,6 +248,8 @@ export interface AverageLapTimeConfig {
 
 export interface RelativeConfig {
   buffer: number;
+  /** Fork: column ids hidden until some driver has data for them. */
+  popOutColumns?: string[];
   background: { opacity: number };
   foreground?: { opacity: number };
   countryFlags: { enabled: boolean };
@@ -367,8 +374,11 @@ export interface FlatTrackMapConfig {
 }
 
 export interface SteerConfig {
-  style: 'formula' | 'lmp' | 'nascar' | 'ushape' | 'default' | 'ring';
+  style:
+    'formula' | 'lmp' | 'nascar' | 'ushape' | 'default' | 'ring' | 'custom';
   color: 'dark' | 'light';
+  /** Fork: data URL of the user's own wheel image, used by the `custom` style. */
+  customImage?: string;
 }
 
 export interface InputConfig {

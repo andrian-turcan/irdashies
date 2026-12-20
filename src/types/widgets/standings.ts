@@ -16,6 +16,18 @@ export default defineWidgetManifest({
   },
   config: {
     customClassOrdering: false,
+    // Fork: these columns stay hidden until some driver has data for them.
+    popOutColumns: [
+      'pitStatus',
+      'iratingChange',
+      'positionChange',
+      'delta',
+      'gap',
+      'interval',
+      'fastestTime',
+      'lastTime',
+      'lapTimeDeltas',
+    ],
     useLivePosition: false,
     iratingChange: {
       enabled: true,

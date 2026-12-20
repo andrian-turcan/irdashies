@@ -10,6 +10,10 @@ import { TabButton } from '../components/TabButton';
 import { SettingsTabBar } from '../components/SettingsTabBar';
 import { SortableList } from '../../SortableList';
 import { DraggableSettingItem } from '../components/DraggableSettingItem';
+import {
+  DEFAULT_RELATIVE_REACTIVE,
+  REACTIVE_COLUMNS,
+} from '../../Standings/reactiveColumns';
 import { BadgeFormatPreview } from '../components/BadgeFormatPreview';
 import { RELATIVE_BADGE_FORMATS } from '../components/badgeFormats';
 import { FormatSelect } from '../components/FormatSelect';
@@ -139,6 +143,24 @@ const DisplaySettingsList = ({
               });
             }}
             sortableProps={sortableProps}
+            reactive={
+              setting.id in REACTIVE_COLUMNS
+                ? {
+                    enabled: (
+                      settings.config.popOutColumns ?? DEFAULT_RELATIVE_REACTIVE
+                    ).includes(setting.id),
+                    onToggle: (on) => {
+                      const current =
+                        settings.config.popOutColumns ??
+                        DEFAULT_RELATIVE_REACTIVE;
+                      const others = current.filter((id) => id !== setting.id);
+                      handleConfigChange({
+                        popOutColumns: on ? [...others, setting.id] : others,
+                      });
+                    },
+                  }
+                : undefined
+            }
           >
             {setting.configKey === 'badge' &&
               (configValue as { enabled: boolean }).enabled && (

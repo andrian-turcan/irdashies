@@ -35,6 +35,11 @@ import { calculateLapDeltas } from './hooks';
 import { FlagContour } from '@irdashies/utils/FlagContour';
 import { getFlag } from '@irdashies/utils/getFlag';
 import { getFlagContourStyle } from '@irdashies/utils/getFlagContourStyle';
+import {
+  applyReactiveColumns,
+  DEFAULT_RELATIVE_REACTIVE,
+  reactiveColumnsKey,
+} from './reactiveColumns';
 
 /** The relative widget: the cars just ahead of and behind the focus car. */
 export const Relative = () => {
@@ -106,6 +111,28 @@ export const Relative = () => {
     [lapTimeHistory, focusCarIdx, lapTimeDeltasEnabled]
   );
 
+  // Fork: reactive columns stay hidden until some driver has data for them.
+  const liveSettings = applyReactiveColumns(
+    settings,
+    standings.map((r) => ({
+      ...r,
+      lapTimeDeltas: lapDeltasByCarIdx?.[r.carIdx]?.slice(-numLapDeltas),
+    })),
+    DEFAULT_RELATIVE_REACTIVE
+  );
+  const liveKey = reactiveColumnsKey(liveSettings);
+  // Rebuilt only when a column appears or hides, not on every tick.
+  const columnSettings = useMemo(
+    () => liveSettings,
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
+    [settings, liveKey]
+  );
+  const showLapDeltas = columnSettings?.lapTimeDeltas?.enabled ?? false;
+  const shownLapDeltas = columnSettings?.lapTimeDeltas?.numLaps ?? numLapDeltas;
+  // With reactive columns the box hugs its content and is anchored right,
+  // so a column that appears widens the relative to the left.
+  const growLeft =
+    (columnSettings?.popOutColumns ?? DEFAULT_RELATIVE_REACTIVE).length > 0;
   const pitStopDurations = usePitStopDuration();
   const pitExitPct = usePitLaneStore((s) => s.pitExitPct);
   const pitExitAfterSF = pitExitPct !== null && pitExitPct > 0.85;
@@ -144,34 +171,44 @@ export const Relative = () => {
           classColor={0}
           name="Franz Hermann"
           teamName={
-            settings?.teamName?.enabled && isTeamRacing ? '' : undefined
+            columnSettings?.teamName?.enabled && isTeamRacing ? '' : undefined
           }
           isPlayer={false}
           hasFastestTime={false}
           hidden={true}
           isMultiClass={false}
-          displayOrder={settings?.displayOrder}
+          displayOrder={columnSettings?.displayOrder}
           hiddenColumns={hiddenColumns}
           hasDriverRatings={hasDriverRatings}
           isAI={false}
-          config={settings}
-          carNumber={(settings?.carNumber?.enabled ?? true) ? '' : undefined}
-          flairId={(settings?.countryFlags?.enabled ?? true) ? 0 : undefined}
-          carId={(settings?.carManufacturer?.enabled ?? true) ? 0 : undefined}
+          config={columnSettings}
+          carNumber={
+            (columnSettings?.carNumber?.enabled ?? true) ? '' : undefined
+          }
+          flairId={
+            (columnSettings?.countryFlags?.enabled ?? true) ? 0 : undefined
+          }
+          carId={
+            (columnSettings?.carManufacturer?.enabled ?? true) ? 0 : undefined
+          }
           license={undefined}
           rating={undefined}
           currentSessionType=""
           iratingChangeValue={undefined}
-          delta={(settings?.delta?.enabled ?? true) ? 0 : undefined}
-          fastestTime={settings?.fastestTime?.enabled ? undefined : undefined}
-          lastTime={settings?.lastTime?.enabled ? undefined : undefined}
-          lastTimeState={settings?.lastTime?.enabled ? undefined : undefined}
-          position={settings?.position ? undefined : undefined}
+          delta={(columnSettings?.delta?.enabled ?? true) ? 0 : undefined}
+          fastestTime={
+            columnSettings?.fastestTime?.enabled ? undefined : undefined
+          }
+          lastTime={columnSettings?.lastTime?.enabled ? undefined : undefined}
+          lastTimeState={
+            columnSettings?.lastTime?.enabled ? undefined : undefined
+          }
+          position={columnSettings?.position ? undefined : undefined}
           onPitRoad={false}
           onTrack={true}
           radioActive={false}
-          tireCompound={settings?.compound?.enabled ? 0 : undefined}
-          numLapDeltasToShow={lapTimeDeltasEnabled ? numLapDeltas : undefined}
+          tireCompound={columnSettings?.compound?.enabled ? 0 : undefined}
+          numLapDeltasToShow={showLapDeltas ? shownLapDeltas : undefined}
           highlightColor={highlightColor}
           dnf={false}
           repair={false}
@@ -200,42 +237,52 @@ export const Relative = () => {
             classColor={0}
             name="Franz Hermann"
             teamName={
-              settings?.teamName?.enabled && isTeamRacing ? '' : undefined
+              columnSettings?.teamName?.enabled && isTeamRacing ? '' : undefined
             }
             isPlayer={false}
             hasFastestTime={false}
             hidden={true}
             isMultiClass={false}
-            displayOrder={settings?.displayOrder}
+            displayOrder={columnSettings?.displayOrder}
             hiddenColumns={hiddenColumns}
             hasDriverRatings={hasDriverRatings}
             isAI={false}
-            config={settings}
-            carNumber={(settings?.carNumber?.enabled ?? true) ? '' : undefined}
-            flairId={(settings?.countryFlags?.enabled ?? true) ? 0 : undefined}
-            carId={(settings?.carManufacturer?.enabled ?? true) ? 0 : undefined}
+            config={columnSettings}
+            carNumber={
+              (columnSettings?.carNumber?.enabled ?? true) ? '' : undefined
+            }
+            flairId={
+              (columnSettings?.countryFlags?.enabled ?? true) ? 0 : undefined
+            }
+            carId={
+              (columnSettings?.carManufacturer?.enabled ?? true) ? 0 : undefined
+            }
             license={undefined}
             rating={undefined}
             currentSessionType=""
             iratingChangeValue={undefined}
-            delta={(settings?.delta?.enabled ?? true) ? 0 : undefined}
-            fastestTime={settings?.fastestTime?.enabled ? undefined : undefined}
-            lastTime={settings?.lastTime?.enabled ? undefined : undefined}
-            lastTimeState={settings?.lastTime?.enabled ? undefined : undefined}
-            position={settings?.position ? undefined : undefined}
+            delta={(columnSettings?.delta?.enabled ?? true) ? 0 : undefined}
+            fastestTime={
+              columnSettings?.fastestTime?.enabled ? undefined : undefined
+            }
+            lastTime={columnSettings?.lastTime?.enabled ? undefined : undefined}
+            lastTimeState={
+              columnSettings?.lastTime?.enabled ? undefined : undefined
+            }
+            position={columnSettings?.position ? undefined : undefined}
             onPitRoad={false}
             onTrack={true}
             radioActive={false}
-            tireCompound={settings?.compound?.enabled ? 0 : undefined}
+            tireCompound={columnSettings?.compound?.enabled ? 0 : undefined}
             lastLap={undefined}
-            numLapDeltasToShow={lapTimeDeltasEnabled ? numLapDeltas : undefined}
+            numLapDeltasToShow={showLapDeltas ? shownLapDeltas : undefined}
             highlightColor={highlightColor}
             dnf={false}
             repair={false}
             penalty={false}
             slowdown={false}
             pitExitAfterSF={pitExitAfterSF}
-            deltaDecimalPlaces={settings?.delta?.precision}
+            deltaDecimalPlaces={columnSettings?.delta?.precision}
             hideCarManufacturer={hideCarManufacturer}
             hasAnyDriverTag={hasAnyTag}
             hasAnyCountryFlag={hasAnyCountryFlag}
@@ -253,13 +300,13 @@ export const Relative = () => {
           hasAnyCountryFlag={hasAnyCountryFlag}
           classColor={result.carClass.color}
           carNumber={
-            (settings?.carNumber?.enabled ?? true)
+            (columnSettings?.carNumber?.enabled ?? true)
               ? result.driver?.carNum || ''
               : undefined
           }
           name={result.driver?.name || ''}
           teamName={
-            settings?.teamName?.enabled && isTeamRacing
+            columnSettings?.teamName?.enabled && isTeamRacing
               ? result.driver?.teamName || ''
               : undefined
           }
@@ -273,23 +320,29 @@ export const Relative = () => {
           isLapped={result.lappedState === 'behind'}
           isLappingAhead={result.lappedState === 'ahead'}
           flairId={
-            (settings?.countryFlags?.enabled ?? true)
+            (columnSettings?.countryFlags?.enabled ?? true)
               ? result.driver?.flairId
               : undefined
           }
           lmuRating={result.driver?.lmuRating}
-          lastTime={settings?.lastTime?.enabled ? result.lastTime : undefined}
+          lastTime={
+            columnSettings?.lastTime?.enabled ? result.lastTime : undefined
+          }
           fastestTime={
-            settings?.fastestTime?.enabled ? result.fastestTime : undefined
+            columnSettings?.fastestTime?.enabled
+              ? result.fastestTime
+              : undefined
           }
           lastTimeState={
-            settings?.lastTime?.enabled ? result.lastTimeState : undefined
+            columnSettings?.lastTime?.enabled ? result.lastTimeState : undefined
           }
           tireCompound={
-            settings?.compound?.enabled ? result.tireCompound : undefined
+            columnSettings?.compound?.enabled ? result.tireCompound : undefined
           }
           wheelCompounds={
-            settings?.compound?.enabled ? result.wheelCompounds : undefined
+            columnSettings?.compound?.enabled
+              ? result.wheelCompounds
+              : undefined
           }
           penaltyKind={result.penaltyKind}
           penaltySeconds={result.penaltySeconds}
@@ -308,23 +361,25 @@ export const Relative = () => {
           rating={result.driver?.rating}
           iratingChangeValue={result.iratingChange}
           positionChange={result.positionChange}
-          delta={(settings?.delta?.enabled ?? true) ? result.delta : undefined}
+          delta={
+            (columnSettings?.delta?.enabled ?? true) ? result.delta : undefined
+          }
           lapTimeDeltas={
-            lapTimeDeltasEnabled
+            showLapDeltas
               ? (lapDeltasByCarIdx?.[result.carIdx]?.slice(-numLapDeltas) ?? [])
               : undefined
           }
-          numLapDeltasToShow={lapTimeDeltasEnabled ? numLapDeltas : undefined}
-          displayOrder={settings?.displayOrder}
+          numLapDeltasToShow={showLapDeltas ? shownLapDeltas : undefined}
+          displayOrder={columnSettings?.displayOrder}
           avgLapTime={
-            settings?.avgLapTime?.enabled
+            columnSettings?.avgLapTime?.enabled
               ? avgLapTimes[result.carIdx]
               : undefined
           }
           hiddenColumns={hiddenColumns}
           hasDriverRatings={hasDriverRatings}
           isAI={result.driver?.isAI}
-          config={settings}
+          config={columnSettings}
           highlightColor={highlightColor}
           dnf={result.dnf}
           pitRequested={result.pitRequested}
@@ -333,7 +388,7 @@ export const Relative = () => {
           slowdown={result.slowdown}
           pitStopDuration={pitStopDurations[result.carIdx]}
           pitExitAfterSF={pitExitAfterSF}
-          deltaDecimalPlaces={settings?.delta?.precision}
+          deltaDecimalPlaces={columnSettings?.delta?.precision}
           hideCarManufacturer={hideCarManufacturer}
           compactMode={generalSettings?.compactMode}
           p2pDisplayState={p2pDisplayStates[result.carIdx]}
@@ -344,7 +399,7 @@ export const Relative = () => {
     standings,
     playerIndex,
     totalRows,
-    settings,
+    columnSettings,
     hiddenColumns,
     hasDriverRatings,
     isMultiClass,
@@ -357,7 +412,8 @@ export const Relative = () => {
     hasAnyTag,
     hasAnyCountryFlag,
     generalSettings?.compactMode,
-    lapTimeDeltasEnabled,
+    showLapDeltas,
+    shownLapDeltas,
     numLapDeltas,
     lapDeltasByCarIdx,
     avgLapTimes,
@@ -367,7 +423,7 @@ export const Relative = () => {
 
   if (!isSessionVisible) return <></>;
 
-  if (settings?.showOnlyWhenOnTrack && !isDriving) {
+  if (columnSettings?.showOnlyWhenOnTrack && !isDriving) {
     return <></>;
   }
 
@@ -377,26 +433,27 @@ export const Relative = () => {
         compactMode={isCompact}
         flags={{ enabled: flagContourStyle !== undefined }}
         {...flagContourStyle}
-        backgroundOpacity={settings?.background?.opacity ?? 0}
+        backgroundOpacity={columnSettings?.background?.opacity ?? 0}
         borderWidth={borderWidth}
+        fit={growLeft ? 'right' : undefined}
       >
-        <TitleBar titleBarSettings={settings?.titleBar} />
-        {settings?.headerBar && (settings.headerBar.enabled ?? false) && (
+        <TitleBar titleBarSettings={columnSettings?.titleBar} />
+        {columnSettings?.headerBar && (settings.headerBar.enabled ?? false) && (
           <SessionBar
             settings={settings.headerBar}
-            opacity={settings?.foreground?.opacity}
+            opacity={columnSettings?.foreground?.opacity}
             position="header"
           />
         )}
         <table
-          className={`w-full table-auto text-sm border-separate ${tableBorderSpacing}`}
+          className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:w-36 [&_td[data-column=driverName]]:min-w-36' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
         >
           <tbody>{rows}</tbody>
         </table>
-        {settings?.footerBar && (settings.footerBar.enabled ?? true) && (
+        {columnSettings?.footerBar && (settings.footerBar.enabled ?? true) && (
           <SessionBar
             settings={settings.footerBar}
-            opacity={settings?.foreground?.opacity}
+            opacity={columnSettings?.foreground?.opacity}
             position="footer"
           />
         )}
@@ -409,26 +466,27 @@ export const Relative = () => {
       compactMode={isCompact}
       flags={{ enabled: flagContourStyle !== undefined }}
       {...flagContourStyle}
-      backgroundOpacity={settings?.background?.opacity ?? 0}
+      backgroundOpacity={columnSettings?.background?.opacity ?? 0}
       borderWidth={borderWidth}
+      fit={growLeft ? 'right' : undefined}
     >
-      <TitleBar titleBarSettings={settings?.titleBar} />
-      {settings?.headerBar && (settings.headerBar.enabled ?? false) && (
+      <TitleBar titleBarSettings={columnSettings?.titleBar} />
+      {columnSettings?.headerBar && (settings.headerBar.enabled ?? false) && (
         <SessionBar
           settings={settings.headerBar}
-          opacity={settings?.foreground?.opacity}
+          opacity={columnSettings?.foreground?.opacity}
           position="header"
         />
       )}
       <table
-        className={`w-full table-auto text-sm border-separate ${tableBorderSpacing}`}
+        className={`${growLeft ? 'w-max [&_td[data-column=driverName]]:w-36 [&_td[data-column=driverName]]:min-w-36' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
       >
         <tbody>{rows}</tbody>
       </table>
-      {settings?.footerBar && (settings.footerBar.enabled ?? true) && (
+      {columnSettings?.footerBar && (settings.footerBar.enabled ?? true) && (
         <SessionBar
           settings={settings.footerBar}
-          opacity={settings?.foreground?.opacity}
+          opacity={columnSettings?.foreground?.opacity}
           position="footer"
         />
       )}

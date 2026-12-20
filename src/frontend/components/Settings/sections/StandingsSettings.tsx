@@ -11,6 +11,10 @@ import { TabButton } from '../components/TabButton';
 import { SettingsTabBar } from '../components/SettingsTabBar';
 import { SortableList } from '../../SortableList';
 import { DraggableSettingItem } from '../components/DraggableSettingItem';
+import {
+  DEFAULT_STANDINGS_REACTIVE as DEFAULT_POP_OUT_COLUMNS,
+  REACTIVE_COLUMNS as POP_OUT_COLUMNS,
+} from '../../Standings/reactiveColumns';
 import { BadgeFormatPreview } from '../components/BadgeFormatPreview';
 import { IRACING_BADGE_FORMATS } from '../components/badgeFormats';
 import { FormatSelect } from '../components/FormatSelect';
@@ -164,6 +168,24 @@ const DisplaySettingsList = ({
               });
             }}
             sortableProps={sortableProps}
+            reactive={
+              setting.id in POP_OUT_COLUMNS
+                ? {
+                    enabled: (
+                      settings.config.popOutColumns ?? DEFAULT_POP_OUT_COLUMNS
+                    ).includes(setting.id),
+                    onToggle: (on) => {
+                      const current =
+                        settings.config.popOutColumns ??
+                        DEFAULT_POP_OUT_COLUMNS;
+                      const others = current.filter((id) => id !== setting.id);
+                      handleConfigChange({
+                        popOutColumns: on ? [...others, setting.id] : others,
+                      });
+                    },
+                  }
+                : undefined
+            }
           >
             {setting.hasSubSetting &&
               setting.configKey === 'iratingChange' &&

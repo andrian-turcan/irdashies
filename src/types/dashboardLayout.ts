@@ -135,6 +135,8 @@ export interface GeneralSettingsType {
   editMode?: {
     pixelDistances?: boolean;
     snapToGrid?: boolean;
+    /** Fork: resizing a widget scales its content too. Default on. */
+    resizeScalesContent?: boolean;
   };
   /** Driver tag groups and assignments for overlays */
   driverTagSettings?: DriverTagSettings;

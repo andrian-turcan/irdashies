@@ -31,6 +31,82 @@ const TABS = ['layout', 'options', 'visibility'] as const;
 
 const defaultConfig = getWidgetDefaultConfig('input');
 
+/** Fork: upload box for the custom wheel image (stored as a data URL). */
+const CustomWheelUpload = ({
+  image,
+  onChange,
+}: {
+  image?: string;
+  onChange: (image: string | undefined) => void;
+}) => {
+  const selectImage = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') onChange(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="text-slate-300">Wheel Image</div>
+      <div
+        onDrop={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          selectImage(event.dataTransfer.files[0]);
+        }}
+        onDragOver={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        }}
+        className="w-full border-2 border-dashed border-settings-boundary rounded-lg p-4 text-center cursor-pointer hover:border-slate-500 focus-within:outline-2 focus-within:outline-accent-300 transition-colors"
+      >
+        <input
+          type="file"
+          accept="image/png,image/webp,image/svg+xml,image/jpeg"
+          onChange={(event) => selectImage(event.target.files?.[0])}
+          aria-label="Wheel image"
+          className="sr-only"
+          id="custom-wheel-image-input"
+        />
+        <label
+          htmlFor="custom-wheel-image-input"
+          className="block cursor-pointer"
+        >
+          {image ? (
+            <div className="text-slate-300">
+              <img
+                src={image}
+                alt="Wheel preview"
+                className="max-h-24 mx-auto mb-2"
+              />
+              <p className="text-sm">Click or drag to replace image</p>
+            </div>
+          ) : (
+            <div className="text-slate-400">
+              <p className="mb-1">Drag and drop your wheel PNG here</p>
+              <p className="text-sm">
+                or click to select one (a transparent background looks best)
+              </p>
+            </div>
+          )}
+        </label>
+      </div>
+      {image && (
+        <button
+          type="button"
+          onClick={() => onChange(undefined)}
+          className="text-sm text-slate-400 hover:text-slate-200 underline"
+        >
+          Remove image
+        </button>
+      )}
+    </div>
+  );
+};
+
 const DEFAULT_SHIFT_FLASH: NonNullable<
   InputWidgetSettings['config']['shiftFlash']
 > = {
@@ -321,7 +397,23 @@ const SingleInputWidgetSettings = ({ widgetId }: { widgetId: string }) => {
                     <SettingsSection title="Steer">
                       <SettingProp path="steer.config.style" />
 
-                      <SettingProp path="steer.config.color" />
+                      {config.steer.config.style !== 'custom' && (
+                        <SettingProp path="steer.config.color" />
+                      )}
+
+                      {config.steer.config.style === 'custom' && (
+                        <CustomWheelUpload
+                          image={config.steer.config.customImage}
+                          onChange={(customImage) =>
+                            handleConfigChange({
+                              steer: {
+                                ...config.steer,
+                                config: { ...config.steer.config, customImage },
+                              },
+                            })
+                          }
+                        />
+                      )}
                     </SettingsSection>
 
                     <SettingsSection title="Gear">
