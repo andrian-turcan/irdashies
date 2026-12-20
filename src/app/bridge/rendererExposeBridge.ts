@@ -29,6 +29,7 @@ import type {
   LapTraceSource,
   RaceControlBridge,
   LapHistoryBridge,
+  PitCommandBridge,
   Incident,
   TelemetryInspectorBridge,
   RendererPerfBridge,
@@ -578,6 +579,9 @@ export function exposeBridge() {
       ipcRenderer.invoke('raceControl:switchCamera', groupNum),
     clearIncidents: () => ipcRenderer.invoke('raceControl:clearIncidents'),
     showGantryWindow: () => ipcRenderer.invoke('raceControl:showGantryWindow'),
+  });
+  defineBridge<PitCommandBridge>('pitCommandBridge', {
+    setFuel: (liters: number) => ipcRenderer.invoke('pit:setFuel', liters),
   });
   defineBridge<LapHistoryBridge>('lapHistoryBridge', {
     getArchived: (sessionNum: number) =>

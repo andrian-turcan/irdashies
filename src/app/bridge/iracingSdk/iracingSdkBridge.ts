@@ -1,4 +1,5 @@
 import { IRacingSDK } from '../../irsdk';
+import { PitCommand } from '../../../types/irSdk';
 import { OverlayManager } from '../../overlayManager';
 import { TelemetryPerfMetrics } from '../../perfMetrics';
 import {
@@ -729,6 +730,7 @@ export async function publishIRacingSDKEvents(
         sdk.changeReplayPosition(position, frame),
       triggerReplaySessionSearch: (sessionNum, sessionTimeMs) =>
         sdk.triggerReplaySessionSearch(sessionNum, sessionTimeMs),
+      setPitFuel: (liters) => sdk.triggerPitChange(PitCommand.Fuel, liters),
     };
   } catch (error) {
     stop();

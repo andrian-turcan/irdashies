@@ -148,6 +148,12 @@ export default defineWidgetManifest({
       max: 50,
       step: 0.1,
     },
+    autoFuel: {
+      type: 'boolean',
+      label: 'Auto Fuel',
+      description:
+        'In races, when you enter pit lane, set the pit fuel to exactly what you need to finish (with Safety Margin), up to what the tank can take. Nothing is set if you have enough.',
+    },
     showOnlyWhenOnTrack: {
       type: 'boolean',
       label: 'Show only when on track',

@@ -55,4 +55,12 @@ export interface IrSdkSourceBridge extends IrSdkBridge {
     sessionNum: number,
     sessionTimeMs: number
   ) => void;
+  /** Fork: sets the pit fuel amount in liters (iRacing only). */
+  setPitFuel?: (liters: number) => void;
+}
+
+/** Fork: the overlay's way to set the pit fuel amount (Auto Fuel). */
+export interface PitCommandBridge {
+  /** Resolves true when the command reached iRacing. */
+  setFuel: (liters: number) => Promise<boolean>;
 }

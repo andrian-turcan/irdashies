@@ -364,6 +364,7 @@ export async function publishAutoDetectedSdkEvents(
       runningStateCallbacks.clear();
     },
     changeCameraNumber: (...args) => activeBridge?.changeCameraNumber(...args),
+    setPitFuel: (liters) => activeBridge?.setPitFuel?.(liters),
     changeReplayPosition: (...args) =>
       activeBridge?.changeReplayPosition(...args),
     triggerReplaySessionSearch: (...args) =>

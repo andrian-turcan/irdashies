@@ -77,6 +77,7 @@ import { flushJsonFileStoresOnShutdown } from './app/lmu/jsonFileStore';
 import { setupChromiumFlagsBridge } from './app/bridge/chromiumFlagsBridge';
 import { getHiddenWidgets } from './app/widgetVisibility';
 import { setupRaceControlBridge } from './app/bridge/raceControlBridge';
+import { setupPitCommandBridge } from './app/bridge/pitCommandBridge';
 import { setupRacePlanBridge } from './app/bridge/racePlanBridge';
 import { flushRacePlanHistoryOnShutdown } from './app/storage/racePlanHistory';
 import {
@@ -585,6 +586,7 @@ void app.whenReady().then(async () => {
   replayContextRuntime.watchReplayFile((paused) =>
     incidents.updateReplayPaused(paused)
   );
+  setupPitCommandBridge();
   setupRaceControlBridge(incidents, dashboard, {
     canReadArchive: (id) => replayContextRuntime.canReadArchive(id),
   });

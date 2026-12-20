@@ -9,6 +9,7 @@ import type {
   ChromiumFlagsBridge,
   RaceControlBridge,
   LapHistoryBridge,
+  PitCommandBridge,
   TelemetryInspectorBridge,
   RendererPerfBridge,
 } from '@irdashies/types';
@@ -41,6 +42,8 @@ declare global {
     raceControlBridge: RaceControlBridge;
     /** Absent outside the Electron preload, e.g. the browser server. */
     lapHistoryBridge?: LapHistoryBridge;
+    /** Fork: absent outside the Electron preload. */
+    pitCommandBridge?: PitCommandBridge;
     rendererPerfBridge?: RendererPerfBridge;
     tapeReplayBridge?: import('./types/tapeReplay').TapeReplayBridge;
     /** Absent outside the Electron preload, e.g. the browser server. */

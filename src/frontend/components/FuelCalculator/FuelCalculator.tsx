@@ -2,6 +2,7 @@ import type { FuelCalculation, FuelCalculatorSettings } from './types';
 import { useFuelCalculation } from './useFuelCalculation';
 import { useFuelCalculatorSettings } from './useFuelCalculatorSettings';
 import { FuelCalculatorDisplay } from './FuelCalculatorDisplay';
+import { useAutoFuel } from './useAutoFuel';
 
 type FuelCalculatorProps = Partial<FuelCalculatorSettings> & {
   /** Storybook overrides. */
@@ -21,6 +22,8 @@ export const FuelCalculator = ({
     settings,
     embedded
   );
+  // Fork: only the live widget sends pit commands, never previews or copies.
+  useAutoFuel(!embedded && !previewData && !!settings.autoFuel, fuelData);
   return (
     <FuelCalculatorDisplay {...settings} fuelData={previewData ?? fuelData} />
   );
