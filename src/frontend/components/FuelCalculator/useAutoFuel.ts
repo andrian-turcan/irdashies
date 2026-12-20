@@ -3,6 +3,7 @@ import {
   useFuelProjectionSnapshot,
   useTelemetryValue,
 } from '@irdashies/context';
+import logger from '@irdashies/utils/logger';
 import type { FuelCalculation } from './types';
 
 /**
@@ -41,8 +42,30 @@ export const useAutoFuel = (
   useEffect(() => {
     const entered = onPitRoad === true && wasOnPitRoad.current === false;
     wasOnPitRoad.current = onPitRoad;
-    if (!entered || !enabled || sessionType !== 'Race') return;
-    const liters = autoFuelLiters(latest.current);
-    if (liters !== null) void window.pitCommandBridge?.setFuel(liters);
+    if (!entered || !enabled) return;
+    const data = latest.current;
+    const liters = autoFuelLiters(data);
+    // One line per pit entry, so a stop that sent nothing says why.
+    const facts = `session=${sessionType} toAdd=${data?.fuelToAdd?.toFixed(2)} level=${data?.fuelLevel?.toFixed(2)} tank=${data?.fuelTankCapacity} send=${liters}`;
+    if (sessionType !== 'Race') {
+      logger.info(`[AutoFuel] pit entry, not a race: ${facts}`);
+      return;
+    }
+    if (liters === null) {
+      logger.info(`[AutoFuel] pit entry, nothing to add: ${facts}`);
+      return;
+    }
+    const bridge = window.pitCommandBridge;
+    if (!bridge) {
+      logger.warn(`[AutoFuel] no pit command bridge: ${facts}`);
+      return;
+    }
+    logger.info(`[AutoFuel] pit entry, sending: ${facts}`);
+    bridge
+      .setFuel(liters)
+      .then((sent) => logger.info(`[AutoFuel] sent=${sent}`))
+      .catch((error: unknown) =>
+        logger.warn(`[AutoFuel] failed: ${String(error)}`)
+      );
   }, [onPitRoad, enabled, sessionType]);
 };
