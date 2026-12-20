@@ -324,7 +324,7 @@ export const Standings = () => {
   const nameFit =
     (columnSettings?.driverName?.reactiveStatusBadges ?? true)
       ? '[&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[10.5rem]'
-      : '[&_td[data-column=driverName]>div]:max-w-[10.5rem]';
+      : '[&_td[data-column=driverName]>div]:w-[10.5rem]';
   // Fork: with reactive columns the box hugs its content, so a column that
   // pops out widens the widget to the right instead of squeezing the name.
   const growRight =

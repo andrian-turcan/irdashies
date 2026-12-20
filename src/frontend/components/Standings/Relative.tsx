@@ -134,7 +134,7 @@ export const Relative = () => {
   const nameFit =
     (columnSettings?.driverName?.reactiveStatusBadges ?? true)
       ? '[&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[8.5rem]'
-      : '[&_td[data-column=driverName]>div]:max-w-[8.5rem]';
+      : '[&_td[data-column=driverName]>div]:w-[8.5rem]';
   // With reactive columns the box hugs its content and is anchored right,
   // so a column that appears widens the relative to the left.
   const growLeft =
