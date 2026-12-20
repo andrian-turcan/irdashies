@@ -153,7 +153,11 @@ describe('WidgetScaleSettings in shared settings', () => {
       scale: 150,
       config: { opacity: 40 },
     });
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(
+      screen
+        .getAllByRole('switch')
+        .find((s) => !s.hasAttribute('aria-labelledby')) as HTMLElement
+    );
     expect(mocks.update.mock.lastCall?.[0].widgets[1]).toMatchObject({
       scale: 150,
       enabled: false,

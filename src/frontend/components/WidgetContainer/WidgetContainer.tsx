@@ -110,6 +110,7 @@ export const WidgetContainer = memo(
             }}
           >
             <WidgetScale
+              corners={widget.corners}
               scale={
                 resizeScales && isInteracting
                   ? scaleAfterResize(widget.scale, layout, displayedLayout)

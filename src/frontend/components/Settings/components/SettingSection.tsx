@@ -1,4 +1,5 @@
 import { WidgetScaleSettings } from './WidgetScaleSettings';
+import { WidgetCornerSettings } from './WidgetCornerSettings';
 
 interface SettingsSectionProps {
   title?: string;
@@ -36,10 +37,11 @@ export function SettingsSection({
         }
       >
         {scaleWidgetId && (
-          <WidgetScaleSettings
-            widgetId={scaleWidgetId}
-            separated={!!children}
-          />
+          <>
+            <WidgetScaleSettings widgetId={scaleWidgetId} />
+            <WidgetCornerSettings widgetId={scaleWidgetId} />
+            {children && <div className="border-b border-slate-700" />}
+          </>
         )}
         {children}
       </div>

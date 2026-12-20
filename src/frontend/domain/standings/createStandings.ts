@@ -450,13 +450,26 @@ export const createDriverStandings = (
         carTrackSurface:
           telemetry?.carIdxTrackSurfaceValue?.[driver.CarIdx] ?? undefined,
         currentSessionType: currentSession.sessionType,
-        dnf: false,
+        // A driver without a timed lap yet can still be flagged (practice).
+        dnf: !!(
+          (telemetry?.carIdxSessionFlags?.[driver.CarIdx] ?? 0) &
+          GlobalFlags.Disqualify
+        ),
         pitRequested: lmuPitRequested(
           telemetry?.carIdxPitStateValue?.[driver.CarIdx]
         ),
-        repair: false,
-        penalty: false,
-        slowdown: false,
+        repair: !!(
+          (telemetry?.carIdxSessionFlags?.[driver.CarIdx] ?? 0) &
+          GlobalFlags.Repair
+        ),
+        penalty: !!(
+          (telemetry?.carIdxSessionFlags?.[driver.CarIdx] ?? 0) &
+          GlobalFlags.Black
+        ),
+        slowdown: !!(
+          (telemetry?.carIdxSessionFlags?.[driver.CarIdx] ?? 0) &
+          GlobalFlags.Furled
+        ),
         relativePct: 0,
       };
     }
