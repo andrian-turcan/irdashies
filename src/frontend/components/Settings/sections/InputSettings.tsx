@@ -392,6 +392,8 @@ const SingleInputWidgetSettings = ({ widgetId }: { widgetId: string }) => {
                       <SettingProp path="bar.includeBrake" />
 
                       <SettingProp path="bar.includeAbs" />
+
+                      <SettingProp path="bar.width" />
                     </SettingsSection>
 
                     <SettingsSection title="Steer">

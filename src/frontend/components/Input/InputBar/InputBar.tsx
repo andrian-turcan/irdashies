@@ -17,8 +17,18 @@ export interface InputBarProps {
     includeBrake: boolean;
     includeThrottle: boolean;
     includeAbs: boolean;
+    /** Fork: percent of the original width, 50-300. */
+    width?: number;
   };
 }
+
+const barAspect = (width: number | undefined) => {
+  const percent =
+    typeof width === 'number' && Number.isFinite(width)
+      ? Math.min(300, Math.max(50, width))
+      : 100;
+  return `${percent / 100} / 4`;
+};
 
 export const InputBar = memo(
   ({ brake, throttle, clutch, brakeAbsActive, settings }: InputBarProps) => {
@@ -64,7 +74,7 @@ export const InputBar = memo(
             key={key}
             data-testid={`input-bar-${key}`}
             className="flex flex-col relative min-w-0 h-full"
-            style={{ aspectRatio: '1 / 4', width: 'auto' }}
+            style={{ aspectRatio: barAspect(settings.width), width: 'auto' }}
           >
             <div
               className={`text-xs text-center flex justify-center ${value === 0 ? 'text-gray-400' : 'text-white'}`}

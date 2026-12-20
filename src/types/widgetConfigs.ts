@@ -405,6 +405,8 @@ export interface InputConfig {
     includeBrake: boolean;
     includeThrottle: boolean;
     includeAbs: boolean;
+    /** Fork: bar width in percent of the original (1:4) shape. */
+    width?: number;
   };
   gear: {
     enabled: boolean;
@@ -554,6 +556,8 @@ export interface FuelConfig {
   /** Number of completed laps shown in the history table. */
   fuelHistoryLapCount?: number;
   safetyMargin: number;
+  /** Fork: on pit entry in a race, set the pit fuel to what is needed to finish. */
+  autoFuel?: boolean;
   manualTarget?: number;
   background: { opacity: number };
   fuelRequiredMode: 'toFinish' | 'toAdd';

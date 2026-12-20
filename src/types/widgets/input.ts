@@ -113,6 +113,15 @@ export default defineWidgetManifest({
     'bar.includeThrottle': { type: 'boolean', label: 'Show Throttle Bar' },
     'bar.includeBrake': { type: 'boolean', label: 'Show Brake Bar' },
     'bar.includeAbs': { type: 'boolean', label: 'Show ABS Indicator' },
+    'bar.width': {
+      type: 'number',
+      label: 'Bar Width',
+      description: 'How wide each bar is; 100% is the original width.',
+      min: 50,
+      max: 300,
+      step: 10,
+      units: '%',
+    },
     'steer.config.style': {
       type: 'enum',
       label: 'Wheel Style',
