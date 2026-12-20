@@ -349,7 +349,7 @@ export const Standings = () => {
             />
           )}
         <table
-          className={`${growRight ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[10.5rem]' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
+          className={`${growRight ? 'w-max [&_td[data-column=driverName]]:max-w-none [&_td[data-column=driverName]]:w-auto [&_td[data-column=pitStatus]]:w-auto [&_[data-driver-name]]:mask-none [&_[data-driver-name]]:flex-none [&_[data-driver-name]]:w-max [&_[data-driver-name]]:max-w-[10.5rem]' : 'w-full'} table-auto text-sm border-separate ${tableBorderSpacing}`}
         >
           <tbody>
             {standings.map(([classId, classStandings], index) => {
