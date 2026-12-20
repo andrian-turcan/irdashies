@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import {
   useFuelProjectionSnapshot,
-  useTelemetryValue,
+  useTrackStateSelector,
 } from '@irdashies/context';
 import logger from '@irdashies/utils/logger';
 import type { FuelCalculation } from './types';
+
+const selectOnPitRoad = (s: { onPitRoad: boolean }) => s.onPitRoad;
 
 /**
  * Fork: liters to request at this stop, or null when nothing should be sent.
@@ -30,7 +32,9 @@ export const useAutoFuel = (
   enabled: boolean,
   data: FuelCalculation | null | undefined
 ) => {
-  const onPitRoad = useTelemetryValue<boolean>('OnPitRoad');
+  // The widget's channels carry live player state; the raw telemetry store
+  // is not fed to widgets, so OnPitRoad read from it stayed undefined.
+  const onPitRoad = useTrackStateSelector(selectOnPitRoad);
   const sessionType = useFuelProjectionSnapshot()?.sessionType;
   const wasOnPitRoad = useRef<boolean | undefined>(onPitRoad);
   const latest = useRef(data);

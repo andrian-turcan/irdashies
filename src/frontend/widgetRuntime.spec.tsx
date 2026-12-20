@@ -20,7 +20,7 @@ const widget = (id: string, type?: string): DashboardWidget => ({
 describe('widget runtime metadata', () => {
   it('discovers Fuel as a channel-only widget', () => {
     expect(getWidgetRuntimeDefinition('fuel')).toMatchObject({
-      channels: ['fuel.projection'],
+      channels: ['fuel.projection', 'track-state.snapshot'],
     });
     expect(rendererNeedsTelemetryInspector([widget('fuel')])).toBe(false);
   });
